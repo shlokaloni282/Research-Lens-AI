@@ -23,6 +23,13 @@
   - `POST /qa/compare`: Balanced per-paper retrieval across six structured fields (`methodology`, `dataset`, `sample_size`, `evaluation_metrics`, `reported_results`, `limitations`) with verbatim provenance checks and optional accepted/rejected audit diagnostics.
   - Secure Gemini BYOK support via the `X-Gemini-Api-Key` header (forwarded to Google via `x-goog-api-key`, never in URLs, redacted from logs and HTTP errors).
 
+### Demonstrated Grounding Behavior
+- Single-paper and multi-paper questions return page-numbered citations.
+- Unsupported questions produce an explicit abstention instead of fabricating an answer.
+- Comparison matrices distinguish verified claims from missing evidence.
+- The provenance audit reports accepted and rejected claims, including incomplete or non-verbatim claims.
+- Retrieval trace is available with retrieved chunks and relevance scores.
+
 ### Frontend (Next.js 15 + Tailwind CSS v4)
 - **Editorial Landing Page (`/`)**: Arcadia-inspired airy white layout with custom watercolor scientific spot illustrations, mobile navigation drawer, ideation overview, interactive 5-step pipeline flow, live query preview, and benchmark charts.
 - **Research Lab Dashboard (`/dashboard`)**:
@@ -155,6 +162,63 @@ To verify the production frontend build:
 cd frontend
 npm run build
 ```
+
+### Manual end-to-end validation
+
+The following scenario was validated with a two-PDF research corpus:
+
+1. Upload `AI-in-Science.pdf` and `rng_paper.pdf`.
+2. Confirm both papers are indexed and selected.
+3. Ask a single-paper grounded question such as:
+   - "What neural-network architecture does the RNG paper use?"
+4. Confirm the system abstains because that architecture is not present in the retrieved evidence.
+5. Ask questions about the RNG design, 100 MHz clock, `n=8`, FIPS 140-1 tests, and 20,000-bit post-layout simulation results.
+6. Ask for the AI-in-Science data sources and survey sample.
+7. Build the two-paper comparison matrix.
+8. Expand the provenance audit and confirm that accepted claims contain complete, verbatim source excerpts and rejected claims are identified.
+
+Example verified AI-in-Science findings include a survey of 637 active scientists in the UK and US and approximately 15 million interactions in the Google ATLAS 1.0 data source. Example verified RNG findings include a 100 MHz design, `n=8`, 20,000 generated bits, and passed Monobit and Long Runs tests.
+
+These are retrieval and grounding checks on supplied benchmark PDFs, not a guarantee that every question or every paper field will return evidence.
+
+## Deployment
+
+### Backend on Render
+
+1. Push the repository to GitHub.
+2. Create a Render **Web Service** from the repository.
+3. Use:
+
+```text
+Build command: pip install -r requirements.txt
+Start command: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+Health check: /health
+```
+
+Configure `CORS_ORIGINS` with the deployed frontend URL:
+
+```text
+CORS_ORIGINS=https://your-project.vercel.app
+GEMINI_API_KEY=your-gemini-api-key
+```
+
+`GEMINI_API_KEY` is optional when users enter a key in the dashboard. The frontend can instead send the key through the `X-Gemini-Api-Key` request header.
+
+### Frontend on Vercel
+
+1. Import the repository as a Next.js project.
+2. Set the root directory to `frontend`.
+3. Set:
+
+```text
+NEXT_PUBLIC_API_URL=https://your-render-backend.onrender.com
+```
+
+4. Deploy and open `/dashboard`.
+
+### Deployment Caveat
+
+The backend currently uses an in-memory vector index. Uploaded papers and embeddings remain available only while the backend process is running. Re-uploading papers is required after a Render restart or cold start. A persistent vector store and object storage are required for production-scale session durability.
 
 ---
 
