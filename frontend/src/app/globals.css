@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #ffffff;
+  --color-paper-deep: #f8f7f4;
+  --color-paper-card: #ffffff;
+  --color-ink: #111312;
+  --color-ink-muted: #585c59;
+  --color-ink-soft: #858a86;
+  --color-rule: #eae8e3;
+  --color-rule-strong: #d6d3cb;
+  --color-forest: #1f6b56;
+  --color-forest-hover: #175242;
+  --color-forest-tint: #ecf6f2;
+  --color-signal: #e35b3f;
+  --color-signal-hover: #cc492e;
+  --color-signal-tint: #fdf0ec;
+  --color-sky-soft: #eef5fc;
+  --color-amber-soft: #fdf6e7;
+  --color-lavender-soft: #f3f1fb;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #ffffff;
+  color: #111312;
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Soft Arcadia-style organic glow wash behind hero */
+.hero-wash {
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 42%, rgba(236, 246, 242, 0.45) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 40% 35% at 15% 65%, rgba(243, 241, 251, 0.55) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 35% 35% at 85% 25%, rgba(238, 245, 252, 0.55) 0%, rgba(255, 255, 255, 0) 70%),
+    #ffffff;
+}
+
+/* Gentle floating drift for watercolor specimens */
+@keyframes drift {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.float-slow {
+  animation: drift 8s ease-in-out infinite;
+}
+
+.float-slow-delay {
+  animation: drift 9.5s ease-in-out infinite;
+  animation-delay: -3.2s;
+}
+
+.float-slow-alt {
+  animation: drift 10.5s ease-in-out infinite;
+  animation-delay: -6s;
+}
+
+::selection {
+  background-color: #1f6b56;
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d3cb;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b5b1a7;
+}

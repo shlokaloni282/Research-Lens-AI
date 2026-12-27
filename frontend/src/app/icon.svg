@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .rl-tri { stroke: #111312; }
+    .rl-ring { stroke: #1F6B56; }
+    @media (prefers-color-scheme: dark) {
+      .rl-tri { stroke: #FFFFFF; }
+      .rl-ring { stroke: #6CC5AE; }
+    }
+  </style>
+  <path class="rl-tri" d="M16 4L28 26H4L16 4Z" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle class="rl-ring" cx="16" cy="19" r="4.2" stroke-width="2"/>
+  <circle cx="16" cy="19" r="1.4" fill="#E35B3F"/>
+</svg>

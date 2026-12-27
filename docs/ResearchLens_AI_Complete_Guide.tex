@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+
+% ---- Brand Palette (matches ResearchLens UI) ----
+\definecolor{rlInk}{HTML}{111312}
+\definecolor{rlMuted}{HTML}{585C59}
+\definecolor{rlForest}{HTML}{1F6B56}
+\definecolor{rlForestTint}{HTML}{ECF6F2}
+\definecolor{rlSignal}{HTML}{E35B3F}
+\definecolor{rlSignalTint}{HTML}{FDF0EC}
+\definecolor{rlSky}{HTML}{2E5E7E}
+\definecolor{rlSkyTint}{HTML}{EEF5FC}
+\definecolor{rlAmber}{HTML}{946416}
+\definecolor{rlAmberTint}{HTML}{FDF6E7}
+\definecolor{rlRule}{HTML}{D6D3CB}
+\definecolor{rlPaper}{HTML}{FAF9F6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=rlForest,
+  urlcolor=rlSky,
+  pdftitle={ResearchLens AI — Complete Engineering, RAG & Interview Guide},
+  pdfauthor={Prepared for Shloka Loni}
+}
+
+% ---- Header & Footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{rlMuted}ResearchLens AI --- Complete Guide}
+\fancyhead[R]{\small\color{rlMuted}Backend $\cdot$ AI/RAG/Eval $\cdot$ Frontend}
+\fancyfoot[L]{\small\color{rlMuted}Prepared for Shloka Loni}
+\fancyfoot[R]{\small\color{rlMuted}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ---- Section Styling ----
+\titleformat{\section}{\Large\bfseries\color{rlInk}}{}{0em}{}[\vspace{-0.4em}\color{rlRule}\rule{\textwidth}{0.8pt}]
+\titleformat{\subsection}{\large\bfseries\color{rlForest}}{\thesubsection\quad}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{rlInk}}{\thesubsubsection\quad}{0em}{}
+
+% ---- Callout Boxes ----
+\newtcolorbox{intuitionbox}[1][Intuition]{
+  colback=rlForestTint,
+  colframe=rlForest,
+  boxrule=0.7pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=2.5mm,bottom=2.5mm,
+  fonttitle=\bfseries\small,
+  title={#1}
+}
+\newtcolorbox{interviewbox}[1][Interviewer Tip]{
+  colback=rlAmberTint,
+  colframe=rlAmber,
+  boxrule=0.7pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=2.5mm,bottom=2.5mm,
+  fonttitle=\bfseries\small,
+  title={#1}
+}
+\newtcolorbox{secbox}[1][Security Note]{
+  colback=rlSignalTint,
+  colframe=rlSignal,
+  boxrule=0.7pt,
+  arc=3mm,
+  left=4mm,right=4mm,top=2.5mm,bottom=2.5mm,
+  fonttitle=\bfseries\small,
+  title={#1}
+}
+\newtcolorbox{qabox}[1]{
+  colback=rlPaper,
+  colframe=rlRule,
+  boxrule=0.6pt,
+  arc=2mm,
+  left=3.5mm,right=3.5mm,top=2mm,bottom=2mm,
+  fonttitle=\bfseries\small\color{rlInk},
+  coltitle=rlInk,
+  colbacktitle=rlSkyTint,
+  title={#1}
+}
+
+\tikzset{
+  box/.style={
+    rectangle, rounded corners=3mm, draw=rlInk!70, fill=white,
+    thick, minimum height=1.0cm, minimum width=2.3cm,
+    align=center, font=\small
+  },
+  greenbox/.style={
+    box, draw=rlForest, fill=rlForestTint
+  },
+  skybox/.style={
+    box, draw=rlSky, fill=rlSkyTint
+  },
+  amberbox/.style={
+    box, draw=rlAmber, fill=rlAmberTint
+  },
+  coralbox/.style={
+    box, draw=rlSignal, fill=rlSignalTint
+  },
+  arr/.style={
+    -{Latex[length=2.4mm]}, thick, color=rlInk!75
+  }
+}
+
+\begin{document}
+
+% ============================================================
+% COVER PAGE
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2.2cm}
+{\small\color{rlForest}\textbf{RESEARCHLENS AI $\cdot$ V0.1.0}\par}
+\vspace{0.7cm}
+{\Huge\bfseries\color{rlInk} Complete Project Blueprint\par}
+\vspace{0.35cm}
+{\LARGE\color{rlMuted} Backend $\cdot$ AI / RAG / Evaluation $\cdot$ Frontend $\cdot$ Interview Q\&A\par}
+\vspace{1.2cm}
+
+\begin{tikzpicture}[node distance=0.8cm]
+  \node[skybox, minimum width=3.1cm] (fe) {\textbf{Next.js Frontend}\\Landing + Lab UI};
+  \node[greenbox, right=1.2cm of fe, minimum width=3.1cm] (be) {\textbf{FastAPI Backend}\\Ingest + Retrieval};
+  \node[amberbox, right=1.2cm of be, minimum width=3.1cm] (ai) {\textbf{Gemini + Verifier}\\Grounded Answers};
+  \draw[arr] (fe) -- (be);
+  \draw[arr] (be) -- (ai);
+  \draw[arr, dashed, color=rlSignal] (ai.south) to[bend left=18] node[below, font=\scriptsize\color{rlSignal}]{verified citations / abstention} (fe.south);
+\end{tikzpicture}
+
+\vspace{1.6cm}
+\begin{tcolorbox}[colback=rlPaper, colframe=rlRule, arc=3mm, width=0.88\textwidth]
+\textbf{How to use this guide:}\\[4pt]
+Every section starts with \textbf{plain-English intuition} so you can glance at a page and immediately understand \emph{why} it exists, \emph{how} it works, and \emph{how to explain it confidently} in an interview.
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Part I --- Backend:} FastAPI routes, PDF/Markdown parsing, SHA-256 cache, security.
+  \item \textbf{Part II --- AI, RAG \& Evaluation:} Embeddings, cosine similarity, chunking, \texttt{top\_k}/\texttt{top\_p}, grounding, abstention, Hit@K, MRR, and real benchmark scores.
+  \item \textbf{Part III --- Frontend:} Next.js App Router architecture, memory-only API key modal, XSS-safe answer formatter, mobile UX.
+  \item \textbf{Part IV --- Interview Q\&A:} 14 high-signal questions with sharp, memorable answers.
+\end{itemize}
+\end{tcolorbox}
+
+\vfill
+{\large Prepared for \textbf{Shloka Loni}\par}
+\vspace{0.2cm}
+{\small\color{rlMuted} Verifiable Scientific Paper Analysis $\cdot$ Strict Provenance $\cdot$ Zero Fabricated Citations\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+% PART I — BACKEND ARCHITECTURE
+% ============================================================
+\section{Part I --- Backend Architecture (FastAPI)}
+
+\begin{intuitionbox}[One-Line Summary]
+The backend is a \textbf{fast, thread-safe FastAPI service} that turns uploaded research PDFs into searchable, page-numbered vectors, enforces strict grounding rules around Gemini, and never lets a fake citation escape.
+\end{intuitionbox}
+
+\subsection{Full System Architecture Diagram}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Main horizontal spine
+  \node[skybox, minimum width=2.9cm, minimum height=1.15cm] (ui) at (0, 0) {\textbf{Browser / Next.js}\\(\texttt{/dashboard})};
+  \node[box, minimum width=2.9cm, minimum height=1.15cm] (api) at (4.8, 0) {\textbf{FastAPI Router}\\\texttt{papers.py / qa.py}};
+
+  % Upper branch (Ingestion)
+  \node[greenbox, minimum width=3.1cm, minimum height=1.15cm] (pdf) at (9.3, 1.55) {\textbf{PDF Service}\\Text / Hybrid / MD};
+  \node[greenbox, minimum width=2.9cm, minimum height=1.15cm] (chunk) at (13.6, 1.55) {\textbf{Chunker}\\Fixed / Rec / Sem};
+
+  % Lower branch (Retrieval & LLM)
+  \node[amberbox, minimum width=3.1cm, minimum height=1.15cm] (idx) at (9.3, -1.35) {\textbf{Vector Index}\\NumPy + RLock};
+  \node[coralbox, minimum width=2.9cm, minimum height=1.15cm] (llm) at (13.6, -1.35) {\textbf{Gemini Provider}\\Retries + Verifier};
+
+  % Arrows
+  \draw[arr] (ui.east) -- node[above=3pt, font=\scriptsize, align=center]{HTTP +\\Key Header} (api.west);
+  \draw[arr] (api.east) |- node[pos=0.72, above=2pt, font=\scriptsize]{PDF bytes} (pdf.west);
+  \draw[arr] (pdf.east) -- node[above=2pt, font=\scriptsize]{pages} (chunk.west);
+  \draw[arr] (chunk.south) -- ++(0, -0.55) -| node[pos=0.25, above=2pt, font=\scriptsize, fill=white, inner sep=1.5pt]{chunks + vectors} (idx.north);
+
+  \draw[arr] (api.east) |- node[pos=0.72, below=2pt, font=\scriptsize]{question} (idx.west);
+  \draw[arr] (idx.east) -- node[above=2pt, font=\scriptsize]{\texttt{top\_k}} (llm.west);
+
+  % Clean return path underneath all nodes (zero crossings!)
+  \draw[arr, dashed, color=rlForest] (llm.south) -- ++(0, -0.75) -| node[pos=0.25, below=2pt, font=\scriptsize\color{rlForest}]{Verified Answer + Citations (or Abstention)} (ui.south);
+\end{tikzpicture}%
+}
+\end{center}
+
+\subsection{API Endpoints Reference}
+\begin{center}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{What It Does} \\
+\midrule
+\texttt{GET} & \texttt{/} & Welcome metadata and running status. \\
+\texttt{GET} & \texttt{/health} & Lightweight liveness probe polled by the dashboard status badge. \\
+\texttt{POST} & \texttt{/papers/upload} & Accepts a PDF ($\le 20$ MB), extracts pages, chunks, embeds, caches via SHA-256, and indexes. Query params: \texttt{strategy}, \texttt{chunk\_size}, \texttt{overlap}, \texttt{parser}, \texttt{include\_content}. \\
+\texttt{POST} & \texttt{/qa/ask} & Grounded Q\&A with inline citation verification, page-1 overview support, abstention detection, and optional \texttt{include\_diagnostics}. \\
+\texttt{POST} & \texttt{/qa/compare} & Balanced per-paper retrieval + structured 6-field JSON comparison with verbatim excerpt checking and audit diagnostics. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Key Backend Files \& Responsibilities}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{\texttt{backend/app/main.py}:} Creates the FastAPI app, loads \texttt{.env}, registers routers, and configures strict CORS (\texttt{allow\_methods=[GET, POST, OPTIONS]}, \texttt{allow\_headers=[Content-Type, X-Gemini-Api-Key]}).
+  \item \textbf{\texttt{backend/app/services/pdf\_service.py}:} Single source of truth for PyMuPDF extraction. Supports three modes:
+  \begin{itemize}
+    \item \texttt{text}: Fast raw \texttt{page.get\_text("text")} for every page.
+    \item \texttt{markdown}: Runs \texttt{pymupdf4llm} with \texttt{page\_chunks=True}, \texttt{write\_images=False}, \texttt{use\_ocr=False} (great for tables and multi-column IEEE/ACM papers, zero RapidOCR warnings).
+    \item \texttt{hybrid} \emph{(default in UI)}: Checks each page with \texttt{page.find\_tables()}. Pages with tables get Markdown extraction; plain prose pages use fast text extraction.
+  \end{itemize}
+  \item \textbf{\texttt{backend/app/routes/papers.py}:} Rejects invalid extensions, encrypted/corrupt PDFs, files $>20$ MB, and bad overlaps. Offloads CPU-heavy parsing + embedding to a worker thread using \texttt{anyio.to\_thread.run\_sync} so the asyncio event loop stays responsive.
+  \item \textbf{\texttt{backend/app/routes/qa.py}:} Validates optional BYOK \texttt{X-Gemini-Api-Key} header, builds a per-request \texttt{GeminiProvider}, prevents silent paper dropping in compare (\texttt{top\_k >= len(unique paper\_ids)}), and redacts secrets from all errors.
+  \item \textbf{\texttt{backend/app/schemas/qa.py}:} Strict Pydantic v2 contracts for requests, answers, citations, 6-field comparisons, and diagnostics.
+\end{itemize}
+
+\subsection{Speed \& Efficiency Optimizations}
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{SHA-256 Deduplication Cache:} Keyed by \texttt{(digest, parser, strategy, chunk\_size, overlap)}. Re-uploading the same PDF returns instantly with \texttt{cached: true} (and safely re-indexes if the in-memory store was cleared).
+  \item \textbf{Lightweight Upload Response (\texttt{?include\_content=false}):} Omits giant \texttt{pages} and \texttt{chunks} arrays when the UI only needs \texttt{paper\_id} and \texttt{chunk\_count}.
+  \item \textbf{Batched Embeddings:} Uses \texttt{batch\_size=64, show\_progress\_bar=False} when encoding chunks and sentences.
+  \item \textbf{Query Embedding LRU Cache:} Per-instance bounded cache (128 entries) inside \texttt{InMemoryVectorIndex} so multi-paper comparisons encode the question \textbf{once} instead of $N+1$ times.
+  \item \textbf{Fast Top-$k$ Selection:} Uses \texttt{np.argpartition} ($O(n)$) when candidate sets are larger than $2k$.
+  \item \textbf{Thread Safety:} \texttt{threading.RLock()} protects reads/writes and snapshots candidate vectors so search runs \emph{outside} the lock.
+\end{enumerate}
+
+\begin{secbox}[Security Architecture (BYOK Gemini Key)]
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item User's Gemini API key lives \textbf{only in browser React memory} (never \texttt{localStorage} or cookies) and vanishes when the tab closes.
+  \item Sent strictly in the \texttt{X-Gemini-Api-Key} HTTP header (never query params or JSON body).
+  \item Forwarded to Google Gemini using the \texttt{x-goog-api-key} header (never \texttt{?key=...} in the URL).
+  \item Redacted to \texttt{[REDACTED]} in transport exception logs, HTTP error messages, and FastAPI error responses.
+\end{itemize}
+\end{secbox}
+
+\newpage
+
+% ============================================================
+% PART II — AI, RAG & EVALUATION DEEP DIVE
+% ============================================================
+\section{Part II --- AI, RAG \& Evaluation Deep Dive}
+
+\begin{intuitionbox}[Why RAG Exists (The Open-Book Exam Analogy)]
+A normal LLM is like a student taking a \textbf{closed-book exam} --- if it forgets a number from a 2026 paper, it might confidently guess. \textbf{RAG (Retrieval-Augmented Generation)} turns it into an \textbf{open-book exam}: first we find the exact right pages (\emph{Retrieve}), then we hand those pages to Gemini with strict rules (\emph{Augment}), and finally we ask it to answer \emph{only} from those pages (\emph{Generate}) --- and we \textbf{double-check every citation} afterward (\emph{Verify}).
+\end{intuitionbox}
+
+\subsection{End-to-End RAG Pipeline Flow}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.55cm and 0.55cm]
+  \node[box, minimum width=2.2cm, minimum height=1.1cm] (p1) {\textbf{1. PDF}\\Raw bytes};
+  \node[greenbox, right=of p1, minimum width=2.3cm, minimum height=1.1cm] (p2) {\textbf{2. Clean}\\Drop footers/refs};
+  \node[skybox, right=of p2, minimum width=2.2cm, minimum height=1.1cm] (p3) {\textbf{3. Chunk}\\Page-aware};
+  \node[amberbox, right=of p3, minimum width=2.2cm, minimum height=1.1cm] (p4) {\textbf{4. Embed}\\384-dim vec};
+  \node[greenbox, right=of p4, minimum width=2.2cm, minimum height=1.1cm] (p5) {\textbf{5. Store}\\NumPy index};
+
+  \node[box, below=1.25cm of p1, minimum width=2.2cm, minimum height=1.1cm] (q1) {\textbf{6. Query}\\User question};
+  \node[amberbox, right=of q1, minimum width=2.3cm, minimum height=1.1cm] (q2) {\textbf{7. Embed}\\Cached vec};
+  \node[skybox, right=of q2, minimum width=2.2cm, minimum height=1.1cm] (q3) {\textbf{8. Search}\\Cosine top-$k$};
+  \node[greenbox, right=of q3, minimum width=2.2cm, minimum height=1.1cm] (q4) {\textbf{9. Gemini}\\$T=0$ prompt};
+  \node[coralbox, right=of q4, minimum width=2.2cm, minimum height=1.1cm] (q5) {\textbf{10. Verify}\\Cite / Abstain};
+
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p3);
+  \draw[arr] (p3) -- (p4);
+  \draw[arr] (p4) -- (p5);
+  \draw[arr] (q1) -- (q2);
+  \draw[arr] (q2) -- (q3);
+  \draw[arr] (p5.south) -- ++(0, -0.45) -| node[pos=0.25, above=1.5pt, font=\scriptsize, fill=white, inner sep=1pt]{vectors + metadata} (q3.north);
+  \draw[arr] (q3) -- (q4);
+  \draw[arr] (q4) -- (q5);
+\end{tikzpicture}%
+}
+\end{center}
+\noindent\textit{Top row runs once per uploaded PDF (\textbf{Ingestion}). Bottom row runs on every user question (\textbf{Query}).}
+
+\subsection{Essential Terms Glossary (Intuition First)}
+\begin{center}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Term} & \textbf{Simple Intuition \& Role in ResearchLens} \\
+\midrule
+\textbf{Embedding} & Turns text into a list of 384 numbers capturing \emph{meaning}. Similar ideas land near each other in vector space. We use \texttt{all-MiniLM-L6-v2} (fast, local, 384-dim). \\
+\textbf{L2 Normalization} & Scales every vector to length $1$. When two vectors have length $1$, their dot product $\mathbf{a}\cdot\mathbf{b}$ equals exact \textbf{cosine similarity} (between $-1$ and $1$). \\
+\textbf{Chunk} & A small slice of a paper (e.g., 500 characters). Too big = noisy retrieval; too small = breaks facts apart. Every chunk carries \texttt{paper\_id}, \texttt{source\_filename}, \texttt{page\_number}, and \texttt{chunk\_id}. \\
+\textbf{Overlap} & Shared characters/sentences between neighboring chunks (e.g., 50 chars) so a key phrase like ``23.4 mW at 100 MHz'' isn't sliced in half. \\
+\textbf{\texttt{top\_k}} & How many top-scoring chunks we retrieve and feed to Gemini (default $5$ for Q\&A, up to $50$ for Compare). Higher = more recall, more noise and tokens. \\
+\textbf{\texttt{temperature}} & Controls randomness. We set \texttt{temperature = 0.0} so Gemini picks the most factual, deterministic continuation instead of getting creative. \\
+\textbf{\texttt{top\_p} (Nucleus)} & Picks the next token from the smallest set of words whose probabilities sum to $p$ (we use \texttt{0.95}). Unlike \texttt{top\_k}, the pool dynamically shrinks when the model is very confident. \\
+\textbf{Grounding} & Forcing the LLM to answer \emph{only} from retrieved context --- no outside memory. \\
+\textbf{Hallucination} & When an LLM invents a plausible-sounding fact, number, or citation not present in the source paper. \\
+\textbf{Abstention} & Explicitly saying \emph{``The provided paper context does not contain sufficient information...''} when evidence is missing. Better to abstain than lie! \\
+\textbf{Provenance} & Proof of origin: tracing every answer or comparison claim back to the exact PDF file, page number, and chunk ID. \\
+\textbf{MRR} & Mean Reciprocal Rank: measures \emph{how high} the first right chunk appears. Rank 1 $=1.0$, Rank 2 $=0.5$, Rank 3 $=0.33$, Miss $=0$. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The Three Chunking Strategies}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.5cm]
+  % Fixed
+  \node[font=\small\bfseries, anchor=west] at (0, 2.3) {Fixed (500 / 50):};
+  \draw[fill=rlForestTint, draw=rlForest, rounded corners=1mm] (3.4, 2.05) rectangle (6.5, 2.55) node[midway, font=\scriptsize]{Chunk 1 (500 chars)};
+  \draw[fill=rlForestTint, draw=rlForest, rounded corners=1mm, fill opacity=0.78] (6.0, 1.9) rectangle (9.1, 2.4) node[midway, font=\scriptsize]{Chunk 2 (50 overlap)};
+  \node[font=\scriptsize\color{rlMuted}, anchor=west] at (9.45, 2.25) {Predictable, fast, best Hit@1};
+
+  % Recursive
+  \node[font=\small\bfseries, anchor=west] at (0, 1.15) {Recursive:};
+  \draw[fill=rlSkyTint, draw=rlSky, rounded corners=1mm] (3.4, 0.9) rectangle (5.9, 1.4) node[midway, font=\scriptsize]{Paragraph / line};
+  \draw[fill=rlSkyTint, draw=rlSky, rounded corners=1mm] (6.15, 0.9) rectangle (9.1, 1.4) node[midway, font=\scriptsize]{Sentence boundary};
+  \node[font=\scriptsize\color{rlMuted}, anchor=west] at (9.45, 1.15) {Balanced, respects structure};
+
+  % Semantic
+  \node[font=\small\bfseries, anchor=west] at (0, 0.0) {Semantic (MiniLM):};
+  \draw[fill=rlSignalTint, draw=rlSignal, rounded corners=1mm] (3.4, -0.25) rectangle (4.85, 0.25) node[midway, font=\scriptsize]{Topic A};
+  \draw[fill=rlSignalTint, draw=rlSignal, rounded corners=1mm] (5.1, -0.25) rectangle (7.45, 0.25) node[midway, font=\scriptsize]{Topic B (sim drop)};
+  \draw[fill=rlSignalTint, draw=rlSignal, rounded corners=1mm] (7.7, -0.25) rectangle (9.1, 0.25) node[midway, font=\scriptsize]{Topic C};
+  \node[font=\scriptsize\color{rlMuted}, anchor=west] at (9.45, 0.0) {Clean sentences, smaller chunks};
+\end{tikzpicture}%
+}
+\end{center}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Fixed:} Slices by character count with sliding overlap. Cuts mid-sentence sometimes, \emph{but} packs rich local context so dense technical facts sit together in one vector.
+  \item \textbf{Recursive:} Tries separators in priority order: \texttt{"\textbackslash n\textbackslash n"} $\rightarrow$ \texttt{"\textbackslash n"} $\rightarrow$ \texttt{". "} $\rightarrow$ \texttt{" "} $\rightarrow$ \texttt{""}. Great general-purpose default.
+  \item \textbf{Semantic:} Uses \texttt{pysbd} (with custom fixes for \texttt{Fig. 2}, \texttt{Table II.}, and Roman section numerals) to split sentences, embeds each sentence, and starts a new chunk when similarity drops below \texttt{0.65} (respecting \texttt{min\_chunk\_chars=100} and \texttt{chunk\_size}).
+\end{itemize}
+
+\subsection{Special RAG Safeguards We Engineered}
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Overview / Page-1 Guarantee:} Asking ``what is this paper about?'' has zero technical keyword overlap with the abstract, so normal vector search can miss Page 1. Our \texttt{\_is\_overview\_question()} detector automatically prepends page-1 chunks via \texttt{get\_first\_page\_chunks()}.
+  \item \textbf{No Fabricated Fallback Citations:} Previously, if Gemini hallucinated \texttt{[Page 99]}, the verifier rejected it and then fell back to attaching chunk \#1! We removed that bug so rejected citations strictly return \texttt{[]}.
+  \item \textbf{Nuanced Abstention Check:} Removed bare \texttt{"not specified"} from substring matching and preserved cited partial answers (e.g., ``Power is 23.4 mW [P.3]; voltage is not specified.'').
+  \item \textbf{Balanced Per-Paper Comparison:} In \texttt{/qa/compare}, we allocate $\lfloor \text{top\_k} / N \rfloor$ chunks per paper first so one long PDF never crowds out a shorter paper.
+  \item \textbf{Verbatim Claim Repair \& Rejection:} Each comparison claim must be a verbatim substring of its cited chunk, complete (not cut mid-sentence), and valid for its field (e.g., metric definitions aren't classified as reported results, and model inventories aren't classified as participant sample sizes).
+\end{enumerate}
+
+\subsection{Evaluation Framework \& Real Benchmark Results}
+We evaluate three stages separately against \texttt{evaluation/data/ground\_truth.json} (8 factoid questions + 2 unanswerable control questions on \texttt{rng\_paper.pdf}):
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Stage 1 --- Chunking (\texttt{eval\_chunking.py}):} Fact Retention \%, boundary coherence (dangling abbreviations, lowercase starts, split Roman numerals), fragment count ($<50$ chars), footer hygiene.
+  \item \textbf{Stage 2 --- Retrieval (\texttt{eval\_retrieval.py}):} Hit Rate@1, Hit Rate@3, Hit Rate@5, and MRR (Mean Reciprocal Rank).
+  \item \textbf{Stage 3 --- Generation (\texttt{eval\_generation.py}):} Key-fact coverage in the generated answer, citation page hit rate, and abstention rate on unanswerable questions.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Strategy (500 / 50)} & \textbf{Chunks} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Hit@5} & \textbf{MRR} \\
+\midrule
+\textbf{Fixed} & 27 & \textbf{87.5\%} & \textbf{87.5\%} & \textbf{87.5\%} & \textbf{0.8750} \\
+Recursive & 26 & 50.0\% & 50.0\% & 75.0\% & 0.5563 \\
+Semantic (MiniLM) & 55 & 37.5\% & 62.5\% & 62.5\% & 0.4792 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{interviewbox}[Why Did Fixed Beat Semantic on MRR? (Classic Interview Question!)]
+Semantic chunking produced \textbf{55 tiny chunks} (median $\sim 172$ chars) because dense IEEE hardware papers jump rapidly between equations, captions, and metrics. Short chunks lose surrounding context (like mentioning ``power'' in one sentence and ``23.4 mW'' in the next), weakening vector similarity! Fixed 500-char chunks kept nearby facts together in the same embedding window, jumping Hit@1 from 37.5\% to \textbf{87.5\%}.
+\end{interviewbox}
+
+\newpage
+
+% ============================================================
+% PART III — FRONTEND ARCHITECTURE
+% ============================================================
+\section{Part III --- Frontend Architecture (Next.js 15)}
+
+\begin{intuitionbox}[Design Philosophy]
+Inspired by \textbf{Arcadia Science} (pure luminous white canvas, light geometric sans-serif typography, isolated pastel watercolor scientific spot illustrations) with a crisp, distraction-free \textbf{Research Lab} dashboard that exposes real provenance instead of hiding it.
+\end{intuitionbox}
+
+\subsection{Component \& Data Flow Diagram}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[skybox, minimum width=3.0cm, minimum height=1.15cm] (land) at (0, 0) {\textbf{Landing (\texttt{/})}\\\texttt{page.tsx}\\Live Demos};
+  \node[greenbox, minimum width=3.6cm, minimum height=1.15cm] (dash) at (5.3, 0) {\textbf{Dashboard (\texttt{/dashboard})}\\\texttt{DashboardClient.tsx}\\State + Memory Key};
+
+  \node[box, minimum width=2.8cm, minimum height=1.05cm] (lib) at (1.9, -2.2) {\texttt{PaperLibrary}\\Upload + Mode};
+  \node[box, minimum width=2.8cm, minimum height=1.05cm] (ask) at (5.3, -2.2) {\texttt{AskPanel}\\\texttt{FormattedAnswer}};
+  \node[box, minimum width=2.8cm, minimum height=1.05cm] (cmp) at (8.7, -2.2) {\texttt{ComparePanel}\\6-Field Matrix};
+
+  \node[amberbox, minimum width=4.2cm, minimum height=1.05cm] (api) at (5.3, -4.15) {\textbf{\texttt{src/lib/api.ts}}\\\texttt{X-Gemini-Api-Key} header};
+
+  \draw[arr] (land.east) -- node[above=2pt, font=\scriptsize]{Open Lab} (dash.west);
+  \draw[arr] (dash.south) -- ++(0, -0.45) -| (lib.north);
+  \draw[arr] (dash.south) -- (ask.north);
+  \draw[arr] (dash.south) -- ++(0, -0.45) -| (cmp.north);
+
+  \draw[arr] (lib.south) |- (api.west);
+  \draw[arr] (ask.south) -- (api.north);
+  \draw[arr] (cmp.south) |- (api.east);
+\end{tikzpicture}%
+}
+\end{center}
+
+\subsection{Frontend Highlights}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Zero-Bloat Stack:} Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4, \texttt{lucide-react}. Bundle stays tiny ($\sim 5.8$ kB landing, $\sim 10.7$ kB dashboard).
+  \item \textbf{\texttt{FormattedAnswer.tsx}:} Custom, XSS-safe, zero-dependency renderer (no \texttt{dangerouslySetInnerHTML}). Splits inline Gemini bullets, renders bold/italic/code, cleans raw \texttt{\$h\_t\$} tokens, and turns \texttt{[Paper: file, Page: 3]} into compact \texttt{P.3} citation pills.
+  \item \textbf{\texttt{ApiKeyModal.tsx}:} Password-masked input with format check, show/hide toggle, clear button, and \textbf{strictly React-memory storage}.
+  \item \textbf{Mobile-First UX:} Hamburger nav drawer, inline top \textbf{Upload PDF} bar, single-line toolbar (`0`, `Q\&A`, `Compare`, `Key`), snap-scroll flow cards, and \texttt{grid-cols-1 + overflow-x-hidden} to eliminate horizontal clipping.
+  \item \textbf{Adaptive Favicon (\texttt{icon.svg}):} Transparent background with CSS \texttt{prefers-color-scheme: dark} adapting the triangle stroke for light and dark browser tabs.
+\end{itemize}
+
+\newpage
+
+% ============================================================
+% PART IV — INTERVIEW Q&A BANK
+% ============================================================
+\section{Part IV --- Interview Q\&A Bank}
+
+\begin{qabox}{Q1. Walk me through ResearchLens AI in 30 seconds.}
+It's a verifiable RAG assistant for scientific PDFs built with FastAPI, PyMuPDF/PyMuPDF4LLM, SentenceTransformers, Gemini, and Next.js. Users upload papers, choose a parser and chunking strategy, ask grounded questions with exact page citations (or abstention), and compare multiple studies side by side across six verbatim-verified fields.
+\end{qabox}
+
+\begin{qabox}{Q2. How do you prevent hallucinations and fake citations?}
+Three layers: (1) strict grounding prompt at \texttt{temperature = 0.0} instructing Gemini to use only retrieved passages, (2) post-generation verification matching exact filenames and page numbers against retrieved chunks (we intentionally removed any fallback that attaches chunk \#1 when a citation fails), and (3) explicit abstention detection when evidence is absent.
+\end{qabox}
+
+\begin{qabox}{Q3. What is the difference between \texttt{top\_k} and \texttt{top\_p}?}
+In retrieval, \texttt{top\_k} is how many top-matching chunks we send to Gemini. In LLM decoding, \texttt{top\_k} restricts token choice to the $k$ most likely next words, while \texttt{top\_p} (nucleus sampling) picks the smallest dynamic set whose cumulative probability reaches $p$ (e.g., 0.95). With \texttt{temperature = 0.0}, we prioritize deterministic, factual answers.
+\end{qabox}
+
+\begin{qabox}{Q4. Why did Fixed chunking outperform Semantic chunking in your benchmark?}
+Semantic chunking split the dense IEEE paper into 55 tiny chunks ($\sim$172-char median). Too little surrounding context weakened cosine similarity between the question and chunk. Fixed 500-char windows (50 overlap) kept nearby facts together, achieving \textbf{87.5\% Hit@1 and 0.8750 MRR}.
+\end{qabox}
+
+\begin{qabox}{Q5. Why normalize embeddings before computing cosine similarity?}
+When embeddings have unit L2 norm ($\|\mathbf{v}\|_2 = 1$), cosine similarity simplifies to a plain dot product $\mathbf{a}\cdot\mathbf{b}$. That lets NumPy compute all scores with a single fast matrix-vector multiply.
+\end{qabox}
+
+\begin{qabox}{Q6. Why did ``what is this paper about?'' originally abstain, and how did you fix it?}
+Generic overview questions share almost no technical keywords with an abstract, so vector search returned body snippets without Page 1. We added \texttt{\_is\_overview\_question()} and \texttt{get\_first\_page\_chunks()} so title/abstract chunks from Page 1 are always included for summary queries.
+\end{qabox}
+
+\begin{qabox}{Q7. How do you stop one long PDF from dominating multi-paper comparison?}
+Inside \texttt{\_retrieve\_comparison\_chunks()}, we reserve a per-paper quota of $\lfloor \text{top\_k} / N \rfloor$ chunks first so every selected paper is represented before filling any remaining budget by global similarity.
+\end{qabox}
+
+\begin{qabox}{Q8. Why didn't you compress 20 MB PDFs before parsing them?}
+PDF text streams are already FlateDecode-compressed, and 20 MB scientific PDFs are large because of embedded figures, not text. Re-compressing wastes CPU. Real speed wins came from \texttt{write\_images=False}, \texttt{use\_ocr=False}, hybrid Markdown parsing (only on pages with tables), SHA-256 caching, batched embeddings, and \texttt{?include\_content=false}.
+\end{qabox}
+
+\begin{qabox}{Q9. How do you secure user-supplied Gemini API keys?}
+Keys stay strictly in browser React memory (never \texttt{localStorage}/cookies), travel only in the \texttt{X-Gemini-Api-Key} header, are forwarded to Google via \texttt{x-goog-api-key} (never in URLs), and are redacted to \texttt{[REDACTED]} across logs and HTTP error responses.
+\end{qabox}
+
+\begin{qabox}{Q10. Why an in-memory NumPy vector store instead of Pinecone or Chroma?}
+For a clean v0.1 prototype focused on \emph{measurable retrieval and provenance quality}, NumPy removes external infrastructure dependencies, keeps unit tests instant and deterministic, and gives exact brute-force cosine similarity. At scale ($>100\text{k}$ chunks), I'd swap the interface for pgvector, Qdrant, or Chroma.
+\end{qabox}
+
+\begin{qabox}{Q11. What is Mean Reciprocal Rank (MRR)?}
+MRR averages $1/\text{rank}$ of the \emph{first} relevant chunk across queries. A Hit@1 scores $1.0$, Hit@2 scores $0.5$, Hit@5 scores $0.2$, and a miss scores $0$. It rewards not just finding the right passage, but ranking it first.
+\end{qabox}
+
+\begin{qabox}{Q12. How do you prevent race conditions on concurrent PDF uploads?}
+PDF extraction, chunking, and embedding run in worker threads via \texttt{anyio.to\_thread.run\_sync}. \texttt{InMemoryVectorIndex} builds records before acquiring a \texttt{threading.RLock()} for atomic mutation, and snapshots candidate vectors so query encoding happens outside the lock.
+\end{qabox}
+
+\begin{qabox}{Q13. Why check verbatim substrings in \texttt{/qa/compare}?}
+Paraphrased claims can subtly change numbers or conclusions. Verifying each claim appears verbatim in its cited chunk (expanding minor comma-ended fragments strictly within the same chunk) eliminates fabricated comparison entries, and rejected claims are logged with exact reasons in the audit drawer.
+\end{qabox}
+
+\begin{qabox}{Q14. What would you build next for production?}
+Persistent storage (Postgres + pgvector), async background ingestion jobs with progress webhooks, cross-encoder reranking after initial dense retrieval, clickable PDF side-by-side highlight viewer, and hybrid BM25 + dense scoring for exact part numbers/acronyms.
+\end{qabox}
+
+\vfill
+\begin{center}
+\small\color{rlMuted}
+\rule{0.4\textwidth}{0.4pt}\\[4pt]
+\textbf{ResearchLens AI} --- Built by Shloka Loni $\cdot$ Good luck with your interviews!
+\end{center}
+
+\end{document}
