@@ -1,98 +1,148 @@
 # ResearchLens AI
 
-**ResearchLens AI** is a verifiable research assistant for scientific papers. It combines a FastAPI RAG backend with a clean Next.js frontend to ingest academic PDFs, extract page-numbered text or Markdown, answer questions with strict provenance tracking, and compare multiple studies side by side.
+**Deployed – Live Demo Available**
+
+> A verifiable research assistant that combines retrieval-augmented generation (RAG), page-level grounding, and multi-paper comparison for scientific PDFs.
+
+[Live Demo](https://research-lens-ai-alpha.vercel.app) · [GitHub Repository](https://github.com/shlokaloni282/Research-Lens-AI)
+
+**ResearchLens AI** is a full-stack application for ingesting academic PDFs, answering research questions with verified citations, and comparing findings across multiple papers. It uses FastAPI and an in-memory vector index on the backend and a Next.js dashboard on the frontend.
+
+![ResearchLens AI – Live Deployment](docs/images/researchlens-deployed.png)
 
 ---
 
 ## Features
 
-### Backend (FastAPI + RAG)
-- **Flexible PDF Ingestion**: Supports `parser=text`, `parser=hybrid` (fast plain text for prose, Markdown via `pymupdf4llm` on pages with tables), and `parser=markdown`, with `write_images=False` and `use_ocr=False` for speed and zero OCR noise.
-- **Academic Domain Cleaning**: Strips IEEE Xplore watermarks/footers, trims trailing `References` headings safely in the second half of a paper, and protects scientific abbreviations (`Fig.`, `Eq.`, `Table`, Roman numerals).
-- **Three Chunking Strategies**:
-  - `fixed`: Sliding character window.
-  - `recursive`: Hierarchical paragraph/line/sentence splitting.
-  - `semantic`: Embedding-based sentence similarity clustering using `sentence-transformers/all-MiniLM-L6-v2` and `pysbd`.
-- **Optimized Vector Retrieval**:
-  - Thread-safe `InMemoryVectorIndex` with atomic updates and L2-normalized cosine similarity.
-  - Batched embedding inference (`batch_size=64`) and per-instance LRU query embedding cache.
-  - SHA-256 upload deduplication cache and optional lightweight upload response (`?include_content=false`).
-  - Single-paper, multi-paper (`paper_ids`), and cross-paper search.
-- **Grounded Q&A & Multi-Paper Comparison**:
-  - `POST /qa/ask`: Strict grounding with exact filename/page citation verification (no fabricated fallback citations), smart page-1 inclusion for overview/summary questions, and abstention detection that preserves valid partial answers.
-  - `POST /qa/compare`: Balanced per-paper retrieval across six structured fields (`methodology`, `dataset`, `sample_size`, `evaluation_metrics`, `reported_results`, `limitations`) with verbatim provenance checks and optional accepted/rejected audit diagnostics.
-  - Secure Gemini BYOK support via the `X-Gemini-Api-Key` header (forwarded to Google via `x-goog-api-key`, never in URLs, redacted from logs and HTTP errors).
+### PDF ingestion and processing
 
-### Demonstrated Grounding Behavior
-- Single-paper and multi-paper questions return page-numbered citations.
-- Unsupported questions produce an explicit abstention instead of fabricating an answer.
-- Comparison matrices distinguish verified claims from missing evidence.
-- The provenance audit reports accepted and rejected claims, including incomplete or non-verbatim claims.
-- Retrieval trace is available with retrieved chunks and relevance scores.
+- Upload PDFs up to 20 MB.
+- Extract plain text, Markdown, or a hybrid of both.
+- Apply IEEE-style academic cleaning for common watermarks, footers, abbreviations, and reference sections.
+- Chunk content with fixed, recursive, or semantic chunking.
+- Configure chunk size and overlap.
+- Deduplicate repeated uploads using a SHA-256 cache key.
+- Support lightweight upload responses with optional page and chunk content.
 
-### Frontend (Next.js 15 + Tailwind CSS v4)
-- **Editorial Landing Page (`/`)**: Arcadia-inspired airy white layout with custom watercolor scientific spot illustrations, mobile navigation drawer, ideation overview, interactive 5-step pipeline flow, live query preview, and benchmark charts.
-- **Research Lab Dashboard (`/dashboard`)**:
-  - Drag-and-drop PDF uploader (plus inline quick-upload bar on mobile) with `Text / Hybrid / Markdown` parser mode and chunking settings.
-  - Grounded Q&A workspace with formatted answers (bullets, bold, inline math chips, inline `P.X` citation pills), starter prompt chips, copy button, and expandable Retrieval Trace.
-  - Side-by-side 6-field Compare Matrix with expandable Provenance Audit Log.
-  - Memory-only Gemini API key modal (never stored in `localStorage` or cookies).
+### Grounded question answering
+
+- Retrieve relevant chunks from one paper or multiple selected papers.
+- Generate responses through Gemini with optional bring-your-own-key (BYOK) support.
+- Verify cited filenames and page numbers against retrieved evidence.
+- Abstain explicitly when the evidence is insufficient instead of fabricating an answer.
+- Preserve valid partial answers where only part of a question is supported.
+- Expose retrieval trace data, including retrieved chunks and relevance scores.
+
+### Multi-paper comparison
+
+- Compare selected papers across six fields:
+  - Methodology
+  - Dataset
+  - Sample size
+  - Evaluation metrics
+  - Reported results
+  - Limitations
+- Verify structured claims against their source chunks.
+- Separate accepted and rejected provenance claims in optional diagnostics.
+- Mark fields as not reported when no supporting evidence is available.
+
+### Web interface
+
+- Editorial landing page at `/`.
+- Research Lab dashboard at `/dashboard`.
+- Drag-and-drop PDF upload and mobile quick-upload support.
+- Text, Hybrid, and Markdown parser modes.
+- Configurable fixed, recursive, and semantic chunking.
+- Formatted answers with citations and copy support.
+- Expandable retrieval trace.
+- Side-by-side comparison matrix.
+- Expandable provenance audit log.
+- Memory-only Gemini API-key entry through a dashboard modal.
 
 ---
 
-## Project Structure
+## Architecture
+
+```text
+Browser / Next.js frontend
+        |
+        | HTTP / JSON
+        v
+FastAPI backend
+        |
+        +-- PDF extraction and cleaning
+        +-- Text chunking
+        +-- Embedding generation
+        +-- In-memory vector retrieval
+        +-- Gemini generation and claim verification
+```
+
+### Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Frontend | Next.js 15, React 19, Tailwind CSS v4 |
+| Backend | Python, FastAPI |
+| PDF processing | PyMuPDF, pymupdf4llm |
+| Chunking | Fixed, recursive, and semantic strategies |
+| Embeddings | Sentence Transformers |
+| Retrieval | Thread-safe in-memory vector index with cosine similarity |
+| AI generation | Google Gemini API |
+| Testing | Pytest |
+
+---
+
+## Project structure
 
 ```text
 ResearchLens-AI/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                     # FastAPI entrypoint & CORS config
+│   │   ├── main.py
 │   │   ├── routes/
-│   │   │   ├── papers.py               # POST /papers/upload (SHA-256 cache, parser modes)
-│   │   │   └── qa.py                   # POST /qa/ask & POST /qa/compare (BYOK header)
+│   │   │   ├── papers.py
+│   │   │   └── qa.py
 │   │   ├── schemas/
-│   │   │   └── qa.py                   # Request, response & diagnostic schemas
+│   │   │   └── qa.py
 │   │   └── services/
-│   │       ├── chunking.py             # Fixed, recursive & semantic chunking
-│   │       ├── pdf_service.py          # PyMuPDF text, hybrid & Markdown extraction
-│   │       ├── retrieval.py            # Thread-safe cached InMemoryVectorIndex
-│   │       └── qa_service.py           # Gemini provider, grounding & claim verification
+│   │       ├── chunking.py
+│   │       ├── pdf_service.py
+│   │       ├── retrieval.py
+│   │       └── qa_service.py
 │   └── tests/
-│       ├── conftest.py                 # Offline HuggingFace test config
-│       ├── test_chunking.py            # Chunking & cleaning tests
-│       ├── test_comparison.py          # Structured comparison & provenance tests
-│       ├── test_papers.py              # Upload, caching & lightweight payload tests
-│       ├── test_qa.py                  # Grounding, citations, abstention & BYOK tests
-│       └── test_retrieval.py           # Vector search & filtering tests
-├── frontend/
-│   ├── public/images/                  # Custom watercolor spot illustrations
-│   └── src/
-│       ├── app/
-│       │   ├── page.tsx                # Landing page (/)
-│       │   ├── dashboard/page.tsx      # Research Lab (/dashboard)
-│       │   ├── icon.svg                # Adaptive transparent favicon
-│       │   ├── layout.tsx              # Fonts & metadata
-│       │   └── globals.css             # Theme tokens & utilities
-│       ├── components/                 # Navbar, PaperLibrary, AskPanel, ComparePanel, FormattedAnswer, ApiKeyModal, Reveal
-│       └── lib/                        # API client & TypeScript types
 ├── data/
-│   └── benchmark_papers/               # Evaluation PDFs (e.g., rng_paper.pdf)
+│   └── benchmark_papers/
+├── docs/
 ├── evaluation/
-│   ├── data/ground_truth.json          # Benchmark questions & facts
-│   ├── reports/                        # Saved JSON evaluation reports
-│   ├── eval_chunking.py                # Chunking scorecard
-│   ├── eval_retrieval.py               # Retrieval Hit@K & MRR evaluation
-│   └── eval_generation.py              # End-to-end generation quality evaluation
-├── pytest.ini                          # Sets pythonpath = . and test discovery
+│   ├── data/
+│   ├── reports/
+│   ├── eval_chunking.py
+│   ├── eval_retrieval.py
+│   └── eval_generation.py
+├── frontend/
+│   ├── public/
+│   └── src/
 ├── requirements.txt
+├── pytest.ini
 └── README.md
 ```
 
 ---
 
-## Getting Started
+## Live deployment
 
-### 1. Backend Setup
+- **Frontend:** [https://research-lens-ai-alpha.vercel.app](https://research-lens-ai-alpha.vercel.app)
+- **Repository:** [https://github.com/shlokaloni282/Research-Lens-AI](https://github.com/shlokaloni282/Research-Lens-AI)
+
+The frontend is deployed on Vercel. The FastAPI backend is deployed on Render and is configured separately through environment variables and CORS settings.
+
+---
+
+## Run locally
+
+### Backend
+
+From the repository root:
 
 ```powershell
 python -m venv .venv
@@ -101,25 +151,26 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root (optional if you enter your key inside the dashboard UI):
+Create an optional `.env` file in the repository root:
 
 ```env
 GEMINI_API_KEY=your-gemini-api-key
-# Optional overrides:
-# GEMINI_MODEL=gemini-3.5-flash-lite
-# GEMINI_MAX_OUTPUT_TOKENS=4096
-# CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MAX_OUTPUT_TOKENS=4096
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
-Start the FastAPI server:
+The Gemini key is optional when a key is entered in the dashboard. Start the backend:
 
 ```powershell
 uvicorn backend.app.main:app --reload
 ```
 
-Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
+- API: `http://127.0.0.1:8000`
+- Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
+- Health check: `http://127.0.0.1:8000/health`
 
-### 2. Frontend Setup
+### Frontend
 
 In a second terminal:
 
@@ -129,113 +180,116 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` (landing page) or `http://localhost:3000/dashboard` (Research Lab).
-To point the frontend at a different backend URL, create `frontend/.env.local` using `frontend/.env.local.example`.
+Open `http://localhost:3000` for the landing page or `http://localhost:3000/dashboard` for the Research Lab.
+
+To connect the frontend to a different backend, create `frontend/.env.local` using [frontend/.env.local.example](frontend/.env.local.example):
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+Restart the Next.js development server after changing environment variables.
 
 ---
 
-## API Endpoints
+## API endpoints
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | Service welcome status |
-| `GET` | `/health` | Health check |
-| `POST` | `/papers/upload` | Upload PDF (`strategy`, `chunk_size`, `overlap`, `parser=text\|hybrid\|markdown`, `include_content=true\|false`) |
-| `POST` | `/qa/ask` | Grounded Q&A with verified citations (optional `X-Gemini-Api-Key` header) |
-| `POST` | `/qa/compare` | Structured 6-field multi-paper comparison (optional `X-Gemini-Api-Key` header) |
+| `GET` | `/` | Application status |
+| `GET` | `/health` | Backend health check |
+| `POST` | `/papers/upload` | Upload and index a PDF |
+| `POST` | `/qa/ask` | Ask a grounded question |
+| `POST` | `/qa/compare` | Compare multiple selected papers |
+
+### Paper upload options
+
+`POST /papers/upload` accepts:
+
+- `file`: PDF upload
+- `strategy`: `fixed`, `recursive`, or `semantic`
+- `chunk_size`: integer from 1 to 5000
+- `overlap`: integer from 0 to 4999
+- `parser`: `text`, `hybrid`, or `markdown`
+- `include_content`: `true` or `false`
+
+The overlap must be smaller than the chunk size.
+
+### Gemini BYOK
+
+The `/qa/ask` and `/qa/compare` endpoints accept an optional:
+
+```text
+X-Gemini-Api-Key: your-gemini-api-key
+```
+
+The key is used for the request and is not persisted by the frontend.
 
 ---
 
 ## Testing
 
-`pytest.ini` configures `pythonpath = .`, so no manual `PYTHONPATH` prefix is required:
+The backend test configuration is in [pytest.ini](pytest.ini). It sets the project root for test imports and discovers tests under `backend/tests`.
+
+Run the backend suite from the repository root:
 
 ```powershell
 pytest -v
 ```
 
-Latest verified test suite: **76 passed**.
+The current suite contains 81 backend tests covering PDF validation and caching, chunking, vector retrieval, grounded answers, citations, abstention, provenance auditing, and Gemini key/error handling.
 
-To verify the production frontend build:
+Verify the frontend production build:
 
 ```powershell
 cd frontend
 npm run build
 ```
 
-### Manual end-to-end validation
-
-The following scenario was validated with a two-PDF research corpus:
-
-1. Upload `AI-in-Science.pdf` and `rng_paper.pdf`.
-2. Confirm both papers are indexed and selected.
-3. Ask a single-paper grounded question such as:
-   - "What neural-network architecture does the RNG paper use?"
-4. Confirm the system abstains because that architecture is not present in the retrieved evidence.
-5. Ask questions about the RNG design, 100 MHz clock, `n=8`, FIPS 140-1 tests, and 20,000-bit post-layout simulation results.
-6. Ask for the AI-in-Science data sources and survey sample.
-7. Build the two-paper comparison matrix.
-8. Expand the provenance audit and confirm that accepted claims contain complete, verbatim source excerpts and rejected claims are identified.
-
-Example verified AI-in-Science findings include a survey of 637 active scientists in the UK and US and approximately 15 million interactions in the Google ATLAS 1.0 data source. Example verified RNG findings include a 100 MHz design, `n=8`, 20,000 generated bits, and passed Monobit and Long Runs tests.
-
-These are retrieval and grounding checks on supplied benchmark PDFs, not a guarantee that every question or every paper field will return evidence.
-
-## Deployment
-
-### Backend on Render
-
-1. Push the repository to GitHub.
-2. Create a Render **Web Service** from the repository.
-3. Use:
-
-```text
-Build command: pip install -r requirements.txt
-Start command: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
-Health check: /health
-```
-
-Configure `CORS_ORIGINS` with the deployed frontend URL:
-
-```text
-CORS_ORIGINS=https://your-project.vercel.app
-GEMINI_API_KEY=your-gemini-api-key
-```
-
-`GEMINI_API_KEY` is optional when users enter a key in the dashboard. The frontend can instead send the key through the `X-Gemini-Api-Key` request header.
-
-### Frontend on Vercel
-
-1. Import the repository as a Next.js project.
-2. Set the root directory to `frontend`.
-3. Set:
-
-```text
-NEXT_PUBLIC_API_URL=https://your-render-backend.onrender.com
-```
-
-4. Deploy and open `/dashboard`.
-
-### Deployment Caveat
-
-The backend currently uses an in-memory vector index. Uploaded papers and embeddings remain available only while the backend process is running. Re-uploading papers is required after a Render restart or cold start. A persistent vector store and object storage are required for production-scale session durability.
+The production build validates the React and TypeScript application and generates the landing page and `/dashboard` route.
 
 ---
 
-## RAG Evaluation
+## RAG evaluation
+
+Evaluation scripts are provided under [evaluation/](evaluation/).
 
 ```powershell
-# Chunking benchmark (Fact Retention %, Boundary Coherence, Size Distribution)
+# Chunking benchmark
 python evaluation/eval_chunking.py --pdf data/benchmark_papers/rng_paper.pdf
 
-# Retrieval benchmark (Hit Rate@1/@3/@5 & MRR)
+# Retrieval benchmark
 python evaluation/eval_retrieval.py --pdf data/benchmark_papers/rng_paper.pdf
 
-# End-to-end generation quality (uses GEMINI_API_KEY if set, otherwise MockLLMProvider)
+# End-to-end generation benchmark
 python evaluation/eval_generation.py
 ```
 
-Reports are saved to `evaluation/reports/`.
+Reports are written to [evaluation/reports/](evaluation/reports/). The supplied benchmark reports include chunking and retrieval results for `rng_paper.pdf`; they should be interpreted as evaluation on that specific corpus and question set rather than as a guarantee for every paper or query.
+
+---
+
+## Deployment
+
+### Vercel frontend
+
+1. Import the GitHub repository into Vercel.
+2. Set the project root directory to `frontend`.
+3. Configure `NEXT_PUBLIC_API_URL` with the deployed Render backend URL.
+4. Deploy the Next.js application.
+
+### Render backend
+
+1. Create a Render Web Service from the GitHub repository.
+2. Use `pip install -r requirements.txt` as the build command.
+3. Use `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT` as the start command.
+4. Configure `/health` as the health check.
+5. Add `CORS_ORIGINS` containing the deployed Vercel origin.
+6. Configure `GEMINI_API_KEY` if the backend should provide a shared key, or allow users to enter a key in the dashboard.
+
+### Deployment caveat
+
+The backend currently uses an in-memory vector index. Uploaded papers and embeddings remain available only while the backend process is running. Re-uploading papers is required after a process restart or cold start. Persistent storage and a persistent vector store would be needed for durable cross-session or cross-replicas state.
 
 ---
 
